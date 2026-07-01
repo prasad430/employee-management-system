@@ -1,0 +1,256 @@
+{
+  "info": {
+    "name": "Employee Management System API",
+    "description": "Multi-Organization EMS with RBAC (Super Admin, Org Admin, Employee). Set the `baseUrl` variable. Run 'Login' first — it auto-saves the access & refresh tokens.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "orgId", "value": "1" },
+    { "key": "employeeId", "value": "1" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (Super Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@ems.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (Org Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data) {",
+                  "  pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "  pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@acme.com\",\n  \"password\": \"Password@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Login (Employee)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"employee1@acme.com\",\n  \"password\": \"Password@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Get Current User (me)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] } }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Forgot Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@acme.com\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/forgot-password", "host": ["{{baseUrl}}"], "path": ["auth", "forgot-password"] }
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"PASTE_RESET_TOKEN\",\n  \"password\": \"NewPassword@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/reset-password", "host": ["{{baseUrl}}"], "path": ["auth", "reset-password"] }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Password@123\",\n  \"newPassword\": \"NewPassword@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/change-password", "host": ["{{baseUrl}}"], "path": ["auth", "change-password"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Stats",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/dashboard/stats", "host": ["{{baseUrl}}"], "path": ["dashboard", "stats"] } }
+        }
+      ]
+    },
+    {
+      "name": "Organizations (Super Admin)",
+      "item": [
+        {
+          "name": "List Organizations",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/organizations?page=1&limit=10&search=&status=", "host": ["{{baseUrl}}"], "path": ["organizations"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "search", "value": "" }, { "key": "status", "value": "" }] } }
+        },
+        {
+          "name": "Get Organization",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/organizations/{{orgId}}", "host": ["{{baseUrl}}"], "path": ["organizations", "{{orgId}}"] } }
+        },
+        {
+          "name": "Create Organization (+ Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Initech\",\n  \"email\": \"contact@initech.com\",\n  \"contactNumber\": \"9998887776\",\n  \"address\": \"1 Office Park\",\n  \"status\": \"active\",\n  \"adminName\": \"Initech Admin\",\n  \"adminEmail\": \"admin@initech.com\",\n  \"adminPassword\": \"Password@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/organizations", "host": ["{{baseUrl}}"], "path": ["organizations"] }
+          }
+        },
+        {
+          "name": "Update Organization",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Acme Corporation (Updated)\",\n  \"status\": \"active\"\n}" },
+            "url": { "raw": "{{baseUrl}}/organizations/{{orgId}}", "host": ["{{baseUrl}}"], "path": ["organizations", "{{orgId}}"] }
+          }
+        },
+        {
+          "name": "Delete Organization",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/organizations/{{orgId}}", "host": ["{{baseUrl}}"], "path": ["organizations", "{{orgId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/employees?page=1&limit=10&search=&departmentId=&status=", "host": ["{{baseUrl}}"], "path": ["employees"], "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "10" }, { "key": "search", "value": "" }, { "key": "departmentId", "value": "" }, { "key": "status", "value": "" }] } }
+        },
+        {
+          "name": "Get Employee",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/employees/{{employeeId}}", "host": ["{{baseUrl}}"], "path": ["employees", "{{employeeId}}"] } }
+        },
+        {
+          "name": "My Profile (Employee)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/employees/me", "host": ["{{baseUrl}}"], "path": ["employees", "me"] } }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "fullName", "value": "Jane Smith", "type": "text" },
+                { "key": "email", "value": "jane.smith@acme.com", "type": "text" },
+                { "key": "mobileNumber", "value": "9876543211", "type": "text" },
+                { "key": "department", "value": "Engineering", "type": "text" },
+                { "key": "designation", "value": "Senior Engineer", "type": "text" },
+                { "key": "salary", "value": "82000", "type": "text" },
+                { "key": "joiningDate", "value": "2024-03-01", "type": "text" },
+                { "key": "status", "value": "active", "type": "text" },
+                { "key": "profilePicture", "type": "file", "src": [] }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/employees", "host": ["{{baseUrl}}"], "path": ["employees"] }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"designation\": \"Lead Engineer\",\n  \"salary\": 95000,\n  \"status\": \"active\"\n}" },
+            "url": { "raw": "{{baseUrl}}/employees/{{employeeId}}", "host": ["{{baseUrl}}"], "path": ["employees", "{{employeeId}}"] }
+          }
+        },
+        {
+          "name": "Upload Employee Avatar",
+          "request": {
+            "method": "POST",
+            "body": { "mode": "formdata", "formdata": [{ "key": "profilePicture", "type": "file", "src": [] }] },
+            "url": { "raw": "{{baseUrl}}/employees/{{employeeId}}/avatar", "host": ["{{baseUrl}}"], "path": ["employees", "{{employeeId}}", "avatar"] }
+          }
+        },
+        {
+          "name": "Export Employees (CSV)",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/employees/export", "host": ["{{baseUrl}}"], "path": ["employees", "export"] } }
+        },
+        {
+          "name": "Delete Employee",
+          "request": { "method": "DELETE", "url": { "raw": "{{baseUrl}}/employees/{{employeeId}}", "host": ["{{baseUrl}}"], "path": ["employees", "{{employeeId}}"] } }
+        }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "List Departments",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/departments?organizationId={{orgId}}", "host": ["{{baseUrl}}"], "path": ["departments"], "query": [{ "key": "organizationId", "value": "{{orgId}}" }] } }
+        },
+        {
+          "name": "Create Department",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Research\"\n}" },
+            "url": { "raw": "{{baseUrl}}/departments", "host": ["{{baseUrl}}"], "path": ["departments"] }
+          }
+        }
+      ]
+    }
+  ]
+}
